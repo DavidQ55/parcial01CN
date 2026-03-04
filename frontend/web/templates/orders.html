@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Management</title>
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+  <style>
+    body { padding-top: 70px; }
+    .navbar { margin-bottom: 20px; }
+    table th, table td { vertical-align: middle !important; }
+    .btn-space { margin-right: 5px; }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-md navbar-dark bg-dark fixed-top">
+  <a class="navbar-brand" href="http://192.168.80.3:5001/dashboard">Store Management</a>
+  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarCollapse">
+    <span class="navbar-toggler-icon"></span>
+  </button>
+
+  <div class="collapse navbar-collapse" id="navbarCollapse">
+    <ul class="navbar-nav ml-auto">
+      <li class="nav-item">
+        <a class="nav-link" href="/products">Product Management</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" href="/users">User Management</a>
+      </li>
+      <li class="nav-item active">
+        <a class="nav-link" href="/orders">Order Management</a>
+      </li>
+    </ul>
+  </div>
+</nav>
+
+<div class="container">
+  <h2>Order Management</h2>
+  <table class="table table-striped table-bordered" id="orders-table">
+    <thead class="thead-dark">
+      <tr>
+        <th>Order ID</th>
+        <th>User Name</th>
+        <th>User Email</th>
+        <th>Date</th>
+        <th>Total</th>
+        <th>Products</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Se llenará con JavaScript -->
+    </tbody>
+  </table>
+</div>
+
+<script>
+  async function loadOrders() {
+    try {
+      const response = await fetch('http://192.168.80.3:5004/api/orders', {
+        method: 'GET',
+        credentials: 'include'
+      });
+      const data = await response.json();
+
+      const tbody = document.querySelector('#orders-table tbody');
+      tbody.innerHTML = '';
+
+      data.forEach(order => {
+        const tr = document.createElement('tr');
+
+        tr.innerHTML = `
+          <td>${order.id}</td>
+          <td>${order.user_name}</td>
+          <td>${order.user_email}</td>
+          <td>${new Date(order.date).toLocaleString()}</td>
+          <td>${order.total.toFixed(2)}</td>
+          <td>
+            <ul>
+              ${order.products ? order.products.map(p => `<li>${p.product_name} x${p.quantity} ($${p.price.toFixed(2)})</li>`).join('') : ''}
+            </ul>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    } catch (error) {
+      console.error('Error cargando órdenes:', error);
+      alert('Ocurrió un error al cargar las órdenes.');
+    }
+  }
+
+  // Cargar órdenes al iniciar la página
+  document.addEventListener('DOMContentLoaded', loadOrders);
+</script>
+
+</body>
+</html>
